@@ -1,0 +1,3 @@
+qml-dump/
+*.pyc
+__pycache__/

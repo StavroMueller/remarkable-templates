@@ -1,0 +1,1074 @@
+{
+  "name": "Daily Focus",
+  "author": "remarkable-templates",
+  "templateVersion": "1.0.0",
+  "formatVersion": 1,
+  "categories": [
+    "Productivity"
+  ],
+  "orientation": "portrait",
+  "constants": [],
+  "items": [
+    {
+      "id": "text-1",
+      "type": "text",
+      "text": "Date",
+      "fontSize": 32,
+      "position": {
+        "x": "paperOriginX + 1544",
+        "y": "paperOriginY + 140"
+      }
+    },
+    {
+      "id": "line-2",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1634",
+        "paperOriginY + 148",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 148"
+      ],
+      "strokeColor": "#B8B8B8",
+      "strokeWidth": 3
+    },
+    {
+      "id": "rect-3",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 190",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 190",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 238",
+        "L",
+        "paperOriginX + 96",
+        "paperOriginY + 238",
+        "Z"
+      ],
+      "strokeWidth": 0,
+      "fillColor": "#707070"
+    },
+    {
+      "id": "text-4",
+      "type": "text",
+      "text": "CARRIED OVER",
+      "fontSize": 40,
+      "position": {
+        "x": "paperOriginX + 126",
+        "y": "paperOriginY + 232"
+      },
+      "bold": true
+    },
+    {
+      "id": "text-5",
+      "type": "text",
+      "text": "keep it or drop it",
+      "fontSize": 28,
+      "position": {
+        "x": "paperOriginX + 1794",
+        "y": "paperOriginY + 232"
+      }
+    },
+    {
+      "id": "line-6",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 256",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 256"
+      ],
+      "strokeColor": "#B8B8B8",
+      "strokeWidth": 3
+    },
+    {
+      "id": "rect-7",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 294",
+        "L",
+        "paperOriginX + 140",
+        "paperOriginY + 294",
+        "L",
+        "paperOriginX + 140",
+        "paperOriginY + 338",
+        "L",
+        "paperOriginX + 96",
+        "paperOriginY + 338",
+        "Z"
+      ],
+      "strokeWidth": 3,
+      "strokeColor": "#707070"
+    },
+    {
+      "id": "line-8",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 160",
+        "paperOriginY + 338",
+        "L",
+        "paperOriginX + 720",
+        "paperOriginY + 338"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rect-9",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 768",
+        "paperOriginY + 294",
+        "L",
+        "paperOriginX + 812",
+        "paperOriginY + 294",
+        "L",
+        "paperOriginX + 812",
+        "paperOriginY + 338",
+        "L",
+        "paperOriginX + 768",
+        "paperOriginY + 338",
+        "Z"
+      ],
+      "strokeWidth": 3,
+      "strokeColor": "#707070"
+    },
+    {
+      "id": "line-10",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 832",
+        "paperOriginY + 338",
+        "L",
+        "paperOriginX + 1392",
+        "paperOriginY + 338"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rect-11",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1440",
+        "paperOriginY + 294",
+        "L",
+        "paperOriginX + 1484",
+        "paperOriginY + 294",
+        "L",
+        "paperOriginX + 1484",
+        "paperOriginY + 338",
+        "L",
+        "paperOriginX + 1440",
+        "paperOriginY + 338",
+        "Z"
+      ],
+      "strokeWidth": 3,
+      "strokeColor": "#707070"
+    },
+    {
+      "id": "line-12",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1504",
+        "paperOriginY + 338",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 338"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rect-13",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 420",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 420",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 468",
+        "L",
+        "paperOriginX + 96",
+        "paperOriginY + 468",
+        "Z"
+      ],
+      "strokeWidth": 0,
+      "fillColor": "#1F5FBF"
+    },
+    {
+      "id": "text-14",
+      "type": "text",
+      "text": "BRAIN DUMP",
+      "fontSize": 40,
+      "position": {
+        "x": "paperOriginX + 126",
+        "y": "paperOriginY + 462"
+      },
+      "bold": true
+    },
+    {
+      "id": "text-15",
+      "type": "text",
+      "text": "empty your head",
+      "fontSize": 28,
+      "position": {
+        "x": "paperOriginX + 988",
+        "y": "paperOriginY + 462"
+      }
+    },
+    {
+      "id": "line-16",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 486",
+        "L",
+        "paperOriginX + 1213",
+        "paperOriginY + 486"
+      ],
+      "strokeColor": "#B8B8B8",
+      "strokeWidth": 3
+    },
+    {
+      "id": "rect-17",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1261",
+        "paperOriginY + 420",
+        "L",
+        "paperOriginX + 1273",
+        "paperOriginY + 420",
+        "L",
+        "paperOriginX + 1273",
+        "paperOriginY + 468",
+        "L",
+        "paperOriginX + 1261",
+        "paperOriginY + 468",
+        "Z"
+      ],
+      "strokeWidth": 0,
+      "fillColor": "#E0441B"
+    },
+    {
+      "id": "text-18",
+      "type": "text",
+      "text": "TODAY'S 1-3",
+      "fontSize": 40,
+      "position": {
+        "x": "paperOriginX + 1291",
+        "y": "paperOriginY + 462"
+      },
+      "bold": true
+    },
+    {
+      "id": "line-19",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1261",
+        "paperOriginY + 486",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 486"
+      ],
+      "strokeColor": "#B8B8B8",
+      "strokeWidth": 3
+    },
+    {
+      "id": "line-20",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 590",
+        "L",
+        "paperOriginX + 1213",
+        "paperOriginY + 590"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-21",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 680",
+        "L",
+        "paperOriginX + 1213",
+        "paperOriginY + 680"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-22",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 770",
+        "L",
+        "paperOriginX + 1213",
+        "paperOriginY + 770"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-23",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 860",
+        "L",
+        "paperOriginX + 1213",
+        "paperOriginY + 860"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-24",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 950",
+        "L",
+        "paperOriginX + 1213",
+        "paperOriginY + 950"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-25",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1040",
+        "L",
+        "paperOriginX + 1213",
+        "paperOriginY + 1040"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-26",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1130",
+        "L",
+        "paperOriginX + 1213",
+        "paperOriginY + 1130"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "text-27",
+      "type": "text",
+      "text": "1",
+      "fontSize": 64,
+      "position": {
+        "x": "paperOriginX + 1261",
+        "y": "paperOriginY + 580"
+      },
+      "bold": true
+    },
+    {
+      "id": "line-28",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1325",
+        "paperOriginY + 590",
+        "L",
+        "paperOriginX + 2000",
+        "paperOriginY + 590"
+      ],
+      "strokeColor": "#707070",
+      "strokeWidth": 3
+    },
+    {
+      "id": "line-29",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1325",
+        "paperOriginY + 680",
+        "L",
+        "paperOriginX + 2000",
+        "paperOriginY + 680"
+      ],
+      "strokeColor": "#707070",
+      "strokeWidth": 3
+    },
+    {
+      "id": "rect-30",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 2020",
+        "paperOriginY + 540",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 540",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 584",
+        "L",
+        "paperOriginX + 2020",
+        "paperOriginY + 584",
+        "Z"
+      ],
+      "strokeWidth": 3,
+      "strokeColor": "#707070"
+    },
+    {
+      "id": "text-31",
+      "type": "text",
+      "text": "first step:",
+      "fontSize": 30,
+      "position": {
+        "x": "paperOriginX + 1325",
+        "y": "paperOriginY + 760"
+      }
+    },
+    {
+      "id": "line-32",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1491",
+        "paperOriginY + 770",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 770"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "text-33",
+      "type": "text",
+      "text": "2",
+      "fontSize": 44,
+      "position": {
+        "x": "paperOriginX + 1269",
+        "y": "paperOriginY + 848"
+      }
+    },
+    {
+      "id": "line-34",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1325",
+        "paperOriginY + 860",
+        "L",
+        "paperOriginX + 2000",
+        "paperOriginY + 860"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rect-35",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 2020",
+        "paperOriginY + 810",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 810",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 854",
+        "L",
+        "paperOriginX + 2020",
+        "paperOriginY + 854",
+        "Z"
+      ],
+      "strokeWidth": 3,
+      "strokeColor": "#707070"
+    },
+    {
+      "id": "text-36",
+      "type": "text",
+      "text": "first step:",
+      "fontSize": 30,
+      "position": {
+        "x": "paperOriginX + 1325",
+        "y": "paperOriginY + 940"
+      }
+    },
+    {
+      "id": "line-37",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1491",
+        "paperOriginY + 950",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 950"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "text-38",
+      "type": "text",
+      "text": "3",
+      "fontSize": 44,
+      "position": {
+        "x": "paperOriginX + 1269",
+        "y": "paperOriginY + 1028"
+      }
+    },
+    {
+      "id": "line-39",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1325",
+        "paperOriginY + 1040",
+        "L",
+        "paperOriginX + 2000",
+        "paperOriginY + 1040"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rect-40",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 2020",
+        "paperOriginY + 990",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 990",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 1034",
+        "L",
+        "paperOriginX + 2020",
+        "paperOriginY + 1034",
+        "Z"
+      ],
+      "strokeWidth": 3,
+      "strokeColor": "#707070"
+    },
+    {
+      "id": "text-41",
+      "type": "text",
+      "text": "first step:",
+      "fontSize": 30,
+      "position": {
+        "x": "paperOriginX + 1325",
+        "y": "paperOriginY + 1120"
+      }
+    },
+    {
+      "id": "line-42",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1491",
+        "paperOriginY + 1130",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 1130"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rect-43",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1200",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 1200",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 1248",
+        "L",
+        "paperOriginX + 96",
+        "paperOriginY + 1248",
+        "Z"
+      ],
+      "strokeWidth": 0,
+      "fillColor": "#2E8B3E"
+    },
+    {
+      "id": "text-44",
+      "type": "text",
+      "text": "MORNING",
+      "fontSize": 40,
+      "position": {
+        "x": "paperOriginX + 126",
+        "y": "paperOriginY + 1242"
+      },
+      "bold": true
+    },
+    {
+      "id": "line-45",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1266",
+        "L",
+        "paperOriginX + 720",
+        "paperOriginY + 1266"
+      ],
+      "strokeColor": "#B8B8B8",
+      "strokeWidth": 3
+    },
+    {
+      "id": "line-46",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1370",
+        "L",
+        "paperOriginX + 720",
+        "paperOriginY + 1370"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-47",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1460",
+        "L",
+        "paperOriginX + 720",
+        "paperOriginY + 1460"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-48",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1550",
+        "L",
+        "paperOriginX + 720",
+        "paperOriginY + 1550"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-49",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1640",
+        "L",
+        "paperOriginX + 720",
+        "paperOriginY + 1640"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rect-50",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 768",
+        "paperOriginY + 1200",
+        "L",
+        "paperOriginX + 780",
+        "paperOriginY + 1200",
+        "L",
+        "paperOriginX + 780",
+        "paperOriginY + 1248",
+        "L",
+        "paperOriginX + 768",
+        "paperOriginY + 1248",
+        "Z"
+      ],
+      "strokeWidth": 0,
+      "fillColor": "#2E8B3E"
+    },
+    {
+      "id": "text-51",
+      "type": "text",
+      "text": "MIDDAY",
+      "fontSize": 40,
+      "position": {
+        "x": "paperOriginX + 798",
+        "y": "paperOriginY + 1242"
+      },
+      "bold": true
+    },
+    {
+      "id": "line-52",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 768",
+        "paperOriginY + 1266",
+        "L",
+        "paperOriginX + 1392",
+        "paperOriginY + 1266"
+      ],
+      "strokeColor": "#B8B8B8",
+      "strokeWidth": 3
+    },
+    {
+      "id": "line-53",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 768",
+        "paperOriginY + 1370",
+        "L",
+        "paperOriginX + 1392",
+        "paperOriginY + 1370"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-54",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 768",
+        "paperOriginY + 1460",
+        "L",
+        "paperOriginX + 1392",
+        "paperOriginY + 1460"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-55",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 768",
+        "paperOriginY + 1550",
+        "L",
+        "paperOriginX + 1392",
+        "paperOriginY + 1550"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-56",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 768",
+        "paperOriginY + 1640",
+        "L",
+        "paperOriginX + 1392",
+        "paperOriginY + 1640"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rect-57",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1440",
+        "paperOriginY + 1200",
+        "L",
+        "paperOriginX + 1452",
+        "paperOriginY + 1200",
+        "L",
+        "paperOriginX + 1452",
+        "paperOriginY + 1248",
+        "L",
+        "paperOriginX + 1440",
+        "paperOriginY + 1248",
+        "Z"
+      ],
+      "strokeWidth": 0,
+      "fillColor": "#2E8B3E"
+    },
+    {
+      "id": "text-58",
+      "type": "text",
+      "text": "AFTERNOON",
+      "fontSize": 40,
+      "position": {
+        "x": "paperOriginX + 1470",
+        "y": "paperOriginY + 1242"
+      },
+      "bold": true
+    },
+    {
+      "id": "line-59",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1440",
+        "paperOriginY + 1266",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 1266"
+      ],
+      "strokeColor": "#B8B8B8",
+      "strokeWidth": 3
+    },
+    {
+      "id": "line-60",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1440",
+        "paperOriginY + 1370",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 1370"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-61",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1440",
+        "paperOriginY + 1460",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 1460"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-62",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1440",
+        "paperOriginY + 1550",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 1550"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "line-63",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 1440",
+        "paperOriginY + 1640",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 1640"
+      ],
+      "strokeColor": "#C4C4C4",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rect-64",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1682",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 1682",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 1730",
+        "L",
+        "paperOriginX + 96",
+        "paperOriginY + 1730",
+        "Z"
+      ],
+      "strokeWidth": 0,
+      "fillColor": "#E0441B"
+    },
+    {
+      "id": "text-65",
+      "type": "text",
+      "text": "Tomorrow, start with:",
+      "fontSize": 36,
+      "position": {
+        "x": "paperOriginX + 126",
+        "y": "paperOriginY + 1720"
+      },
+      "bold": true
+    },
+    {
+      "id": "line-66",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 536",
+        "paperOriginY + 1730",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 1730"
+      ],
+      "strokeColor": "#707070",
+      "strokeWidth": 3
+    },
+    {
+      "id": "rect-67",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1810",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 1810",
+        "L",
+        "paperOriginX + 108",
+        "paperOriginY + 1858",
+        "L",
+        "paperOriginX + 96",
+        "paperOriginY + 1858",
+        "Z"
+      ],
+      "strokeWidth": 0,
+      "fillColor": "#C98A00"
+    },
+    {
+      "id": "text-68",
+      "type": "text",
+      "text": "NOTES",
+      "fontSize": 40,
+      "position": {
+        "x": "paperOriginX + 126",
+        "y": "paperOriginY + 1852"
+      },
+      "bold": true
+    },
+    {
+      "id": "line-69",
+      "type": "path",
+      "data": [
+        "M",
+        "paperOriginX + 96",
+        "paperOriginY + 1876",
+        "L",
+        "paperOriginX + 2064",
+        "paperOriginY + 1876"
+      ],
+      "strokeColor": "#B8B8B8",
+      "strokeWidth": 3
+    },
+    {
+      "id": "dots-70",
+      "type": "group",
+      "boundingBox": {
+        "x": "paperOriginX + 96",
+        "y": "paperOriginY + 1906",
+        "width": 60,
+        "height": 60
+      },
+      "repeat": {
+        "columns": 32,
+        "rows": "down"
+      },
+      "children": [
+        {
+          "type": "path",
+          "data": [
+            "M",
+            "parentWidth / 2 + 2.5",
+            "parentHeight / 2",
+            "C",
+            "parentWidth / 2 + 2.5",
+            "parentHeight / 2 + 1.3800000000000001",
+            "parentWidth / 2 + 1.3800000000000001",
+            "parentHeight / 2 + 2.5",
+            "parentWidth / 2",
+            "parentHeight / 2 + 2.5",
+            "C",
+            "parentWidth / 2 - 1.3800000000000001",
+            "parentHeight / 2 + 2.5",
+            "parentWidth / 2 - 2.5",
+            "parentHeight / 2 + 1.3800000000000001",
+            "parentWidth / 2 - 2.5",
+            "parentHeight / 2",
+            "C",
+            "parentWidth / 2 - 2.5",
+            "parentHeight / 2 - 1.3800000000000001",
+            "parentWidth / 2 - 1.3800000000000001",
+            "parentHeight / 2 - 2.5",
+            "parentWidth / 2",
+            "parentHeight / 2 - 2.5",
+            "C",
+            "parentWidth / 2 + 1.3800000000000001",
+            "parentHeight / 2 - 2.5",
+            "parentWidth / 2 + 2.5",
+            "parentHeight / 2 - 1.3800000000000001",
+            "parentWidth / 2 + 2.5",
+            "parentHeight / 2",
+            "Z"
+          ],
+          "fillColor": "#A0A0A0",
+          "strokeColor": "#A0A0A0",
+          "strokeWidth": 0.5
+        }
+      ]
+    }
+  ]
+}

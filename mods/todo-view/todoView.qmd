@@ -1,0 +1,434 @@
+; Todos screen: a "Todos" entry in the file browser sidebar (under Tags) that lists every
+; area tagged with the lasso "tag" button (see mods/todo-tag).
+;
+; Built to stay usable with hundreds of todos:
+;  - Paged, not scrolled (E Ink friendly); only one page of previews exists at a time
+;  - Filter to one notebook; inside a notebook, todos are in page order, top to bottom
+;  - Every change re-reads the file before writing, so nothing tagged meanwhile is lost
+;
+; Data: /home/root/.local/share/todo-tags/todos.json
+; Written against xochitl 3.29.1.0 QML (unhashed). Re-check after firmware updates.
+VERSION 3.29.1.0
+
+AFFECT /qml/device/view/navigator/Sidebar.qml
+    IMPORT xofm.libs.library 1.0
+
+    TRAVERSE FocusScope#root
+        TRAVERSE ColumnLayout#filterColumn
+            LOCATE AFTER ArkControls.SidebarItem#filterTags
+            INSERT {
+                ArkControls.SidebarItem {
+                    id: filterTodos
+                    objectName: "filterTodos"
+                    text: "Todos"
+                    iconSource: "qrc:/ark/icons/checkmark_circle"
+                    onClicked: {
+                        root.toggle();
+                        todosScreenComp.createObject(root.Window.window.contentItem, {});
+                    }
+                    Layout.preferredHeight: Common.Values.navigatorSidebarItemHeight
+                    Layout.preferredWidth: parent.width
+                }
+            }
+        END TRAVERSE
+
+        LOCATE AFTER ALL
+        INSERT {
+            Component {
+                id: todosScreenComp
+
+                Rectangle {
+                    id: todosScreen
+                    anchors.fill: parent
+                    z: 100000
+                    color: "#ffffff"
+
+                    readonly property string dataPath: "file:///home/root/.local/share/todo-tags/todos.json"
+                    // Scene coordinates: x is centred on the page, y starts at the top
+                    readonly property real pageW: 1620
+                    readonly property real pageH: 2160
+                    readonly property int rowH: 290
+
+                    property var todos: []
+                    property string notebookFilter: ""
+                    property string notebookFilterName: ""
+                    property int pageNo: 0
+
+                    readonly property var filtered: {
+                        const list = todos.filter(t => !notebookFilter || t.documentId === notebookFilter);
+                        if (notebookFilter) {
+                            // Inside one notebook: reading order (page, then top to bottom)
+                            list.sort((a, b) => (a.page - b.page) || (a.rect.y - b.rect.y));
+                        } else {
+                            list.sort((a, b) => (a.created < b.created ? 1 : -1));
+                        }
+                        return list;
+                    }
+                    readonly property int perPage: Math.max(1, Math.floor(listArea.height / rowH))
+                    readonly property int pageCount: Math.max(1, Math.ceil(filtered.length / perPage))
+                    readonly property var pageItems: filtered.slice(pageNo * perPage, (pageNo + 1) * perPage)
+
+                    onPageCountChanged: { if (pageNo > pageCount - 1) pageNo = pageCount - 1; }
+
+                    // --- storage -------------------------------------------------------
+                    function readJson(path, cb) {
+                        const rd = new XMLHttpRequest();
+                        rd.onreadystatechange = function() {
+                            if (rd.readyState !== XMLHttpRequest.DONE) return;
+                            const text = rd.responseText || "";
+                            if (!text) { cb([], true); return; }
+                            try {
+                                cb(JSON.parse(text), true);
+                            } catch (e) {
+                                console.warn("todoView: unreadable " + path + ": " + e);
+                                cb([], false);
+                            }
+                        };
+                        rd.open("GET", path);
+                        rd.send();
+                    }
+
+                    function writeJson(path, data) {
+                        const wr = new XMLHttpRequest();
+                        wr.open("PUT", path);
+                        wr.send(JSON.stringify(data, null, 1));
+                    }
+
+                    function load() {
+                        readJson(dataPath, (list, ok) => { todos = list; });
+                    }
+
+                    // Read the latest file, change it, write it back. Never write over a file
+                    // we could not read.
+                    function mutate(fn) {
+                        readJson(dataPath, (list, ok) => {
+                            if (!ok) return;
+                            fn(list);
+                            writeJson(dataPath, list);
+                            todos = list;
+                        });
+                    }
+
+                    function removeTodo(todoId) {
+                        mutate(list => {
+                            const i = list.findIndex(t => t.id === todoId);
+                            if (i >= 0) list.splice(i, 1);
+                        });
+                    }
+
+                    // --- navigation ----------------------------------------------------
+                    function pageIndexFor(doc, t) {
+                        // Prefer the page id, so the todo follows its page if pages are reordered
+                        if (doc && doc.pageForId && t.pageId) {
+                            const i = doc.pageForId(t.pageId);
+                            if (i >= 0) return i;
+                        }
+                        return t.page;
+                    }
+
+                    function openTodo(t, doc) {
+                        if (!doc) return;
+                        root.windowNavigator.open("legacydevice/window/main",
+                                                  { documentId: t.documentId, page: pageIndexFor(doc, t) });
+                        todosScreen.destroy();
+                    }
+
+                    function filterTo(t, name) {
+                        notebookFilter = t.documentId;
+                        notebookFilterName = name;
+                        pageNo = 0;
+                    }
+
+                    function formatDate(iso) {
+                        return new Date(iso).toLocaleDateString(Qt.locale(), "d MMM yyyy");
+                    }
+
+                    Component.onCompleted: load()
+
+                    // Swallow touches so nothing underneath reacts
+                    MouseArea { anchors.fill: parent }
+
+                    // --- header --------------------------------------------------------
+                    Item {
+                        id: todosHeader
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: 150
+
+                        Column {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 60
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 4
+                            Text {
+                                text: "Todos"
+                                font.pixelSize: 56
+                                font.bold: true
+                                color: "#000000"
+                            }
+                            Text {
+                                text: todosScreen.todos.length + " tagged"
+                                font.pixelSize: 28
+                                color: "#555555"
+                            }
+                        }
+
+                        Row {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 40
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 20
+
+                            Rectangle {
+                                width: 80; height: 80; radius: 40
+                                color: "#ffffff"
+                                border.color: "#000000"; border.width: 3
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "✕"
+                                    font.pixelSize: 40
+                                    color: "#000000"
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: todosScreen.destroy()
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            anchors.bottom: parent.bottom
+                            width: parent.width; height: 3
+                            color: "#000000"
+                        }
+                    }
+
+                    // --- active notebook filter ---------------------------------------
+                    Item {
+                        id: filterBar
+                        anchors.top: todosHeader.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: todosScreen.notebookFilter ? 110 : 0
+                        visible: !!todosScreen.notebookFilter
+
+                        Rectangle {
+                            x: 60
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: 72; radius: 36
+                            width: filterLabel.implicitWidth + 120
+                            color: "#000000"
+                            Text {
+                                id: filterLabel
+                                x: 36
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "Only: " + todosScreen.notebookFilterName + "   ✕"
+                                font.pixelSize: 30
+                                color: "#ffffff"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: { todosScreen.notebookFilter = ""; todosScreen.pageNo = 0; }
+                            }
+                        }
+                    }
+
+                    // --- list (one page at a time) --------------------------------------
+                    Item {
+                        id: listArea
+                        anchors.top: filterBar.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: pager.top
+
+                        Text {
+                            visible: todosScreen.filtered.length === 0
+                            anchors.centerIn: parent
+                            width: parent.width - 200
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.WordWrap
+                            text: "No todos yet.\nLasso some writing in a notebook and tap the tag button."
+                            font.pixelSize: 36
+                            color: "#555555"
+                        }
+
+                        Column {
+                            anchors.fill: parent
+
+                            Repeater {
+                                model: todosScreen.pageItems
+
+                                delegate: Item {
+                                    id: todoRow
+                                    required property var modelData
+                                    readonly property var todo: modelData
+                                    readonly property var doc: Library.entryForId(todo.documentId)
+                                    readonly property int pageIdx: todosScreen.pageIndexFor(doc, todo)
+                                    readonly property string docName: doc ? String(doc.visibleName) : (todo.documentName || "")
+                                    width: listArea.width
+                                    height: todosScreen.rowH
+
+                                    // Zoomed crop of the tagged writing
+                                    Rectangle {
+                                        id: cropFrame
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 60
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 760; height: 250
+                                        color: "#ffffff"
+                                        border.color: "#888888"; border.width: 2
+                                        clip: true
+
+                                        readonly property real pad: 40
+                                        readonly property var r: todoRow.todo.rect
+                                        readonly property real s: Math.min(width / (r.width + 2 * pad), height / (r.height + 2 * pad))
+
+                                        Common.PageThumbnail {
+                                            visible: !!todoRow.doc
+                                            document: todoRow.doc
+                                            page: todoRow.pageIdx
+                                            sourceSize: Qt.size(768, 1024)
+                                            fillMode: Image.Stretch
+                                            smooth: true
+                                            width: todosScreen.pageW * cropFrame.s
+                                            height: todosScreen.pageH * cropFrame.s
+                                            x: cropFrame.width / 2 - (cropFrame.r.x + cropFrame.r.width / 2 + todosScreen.pageW / 2) * cropFrame.s
+                                            y: cropFrame.height / 2 - (cropFrame.r.y + cropFrame.r.height / 2) * cropFrame.s
+                                        }
+
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            enabled: !!todoRow.doc
+                                            onClicked: todosScreen.openTodo(todoRow.todo, todoRow.doc)
+                                        }
+                                    }
+
+                                    // Where it lives + actions
+                                    Column {
+                                        anchors.left: cropFrame.right
+                                        anchors.leftMargin: 40
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 40
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 14
+
+                                        Text {
+                                            width: parent.width
+                                            elide: Text.ElideRight
+                                            text: todoRow.doc ? todoRow.docName : "Notebook not found"
+                                            font.pixelSize: 34
+                                            font.bold: true
+                                            color: "#000000"
+                                        }
+                                        Text {
+                                            width: parent.width
+                                            elide: Text.ElideRight
+                                            text: "Page " + (todoRow.pageIdx + 1) + "  ·  " + todosScreen.formatDate(todoRow.todo.created)
+                                            font.pixelSize: 28
+                                            color: "#555555"
+                                        }
+                                        Row {
+                                            spacing: 16
+                                            // Open (or remove, if its notebook is gone)
+                                            Rectangle {
+                                                width: 150; height: 64; radius: 32
+                                                color: "#000000"
+                                                Text {
+                                                    anchors.centerIn: parent
+                                                    text: todoRow.doc ? "Open" : "Remove"
+                                                    font.pixelSize: 28
+                                                    color: "#ffffff"
+                                                }
+                                                MouseArea {
+                                                    anchors.fill: parent
+                                                    onClicked: todoRow.doc
+                                                               ? todosScreen.openTodo(todoRow.todo, todoRow.doc)
+                                                               : todosScreen.removeTodo(todoRow.todo.id)
+                                                }
+                                            }
+                                            // Only this notebook
+                                            Rectangle {
+                                                visible: !!todoRow.doc && !todosScreen.notebookFilter
+                                                width: 210; height: 64; radius: 32
+                                                color: "#ffffff"
+                                                border.color: "#000000"; border.width: 3
+                                                Text {
+                                                    anchors.centerIn: parent
+                                                    text: "This notebook"
+                                                    font.pixelSize: 26
+                                                    color: "#000000"
+                                                }
+                                                MouseArea {
+                                                    anchors.fill: parent
+                                                    onClicked: todosScreen.filterTo(todoRow.todo, todoRow.docName)
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        anchors.bottom: parent.bottom
+                                        x: 50
+                                        width: parent.width - 100; height: 1
+                                        color: "#bbbbbb"
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // --- pager ---------------------------------------------------------
+                    Item {
+                        id: pager
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 130   // fixed: list height must not depend on page count
+                        visible: todosScreen.pageCount > 1
+
+                        Rectangle {
+                            anchors.top: parent.top
+                            width: parent.width; height: 3
+                            color: "#000000"
+                        }
+
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 60
+
+                            Rectangle {
+                                width: 200; height: 80; radius: 40
+                                opacity: todosScreen.pageNo > 0 ? 1 : 0.3
+                                border.color: "#000000"; border.width: 3
+                                Text { anchors.centerIn: parent; text: "‹ Prev"; font.pixelSize: 32; color: "#000000" }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: todosScreen.pageNo > 0
+                                    onClicked: { todosScreen.pageNo--; }
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: (todosScreen.pageNo + 1) + " / " + todosScreen.pageCount
+                                font.pixelSize: 34
+                                color: "#000000"
+                            }
+                            Rectangle {
+                                width: 200; height: 80; radius: 40
+                                opacity: todosScreen.pageNo < todosScreen.pageCount - 1 ? 1 : 0.3
+                                border.color: "#000000"; border.width: 3
+                                Text { anchors.centerIn: parent; text: "Next ›"; font.pixelSize: 32; color: "#000000" }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: todosScreen.pageNo < todosScreen.pageCount - 1
+                                    onClicked: { todosScreen.pageNo++; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    END TRAVERSE
+END AFFECT

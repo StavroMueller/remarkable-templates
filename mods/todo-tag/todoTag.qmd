@@ -1,0 +1,89 @@
+; Todo tag: lasso something, tap the tag button, and it becomes a todo.
+;  - Tags only the selected area, never the whole page
+;  - Records that area in /home/root/.local/share/todo-tags/todos.json
+;    so a Todos app can list every tagged area and jump back to it.
+; Written against xochitl 3.29.1.0 QML (unhashed). Re-check after firmware updates.
+VERSION 3.29.1.0
+
+; 1. Add a "tag as todo" button to the lasso selection menu
+AFFECT /qml/common/SceneSelectionHandler.qml
+    TRAVERSE Item#selectionRoot
+        LOCATE BEFORE ALL
+        INSERT {
+            signal tagTodo
+        }
+        TRAVERSE SelectionContextualMenu#tools
+            LOCATE AFTER ArkControls.ContextualMenu.Button#selectionDelete
+            INSERT {
+                ArkControls.ContextualMenu.Button {
+                    id: selectionTagTodo
+                    focusPolicy: Qt.NoFocus
+                    type: tools.type
+                    iconSource: "qrc:/ark/icons/tag"
+                    onClicked: selectionRoot.tagTodo()
+                }
+            }
+        END TRAVERSE
+    END TRAVERSE
+END AFFECT
+
+; 2. Handle it where the document and page are known
+AFFECT /qml/device/view/documentview/DeviceSceneView.qml
+
+    TRAVERSE FocusScope#root > Component#selectionHandlerComponent > SceneSelectionHandler#selectionHandler
+        LOCATE AFTER ALL
+        INSERT {
+            onTagTodo: () => {
+                const doc = root.document;
+                if (!doc) {
+                    console.warn("todoTag: no document");
+                    return;
+                }
+                const pageIndex = root.page;
+                const r = selectionHandler.sceneSelectionRect;
+
+                // The todo is the selected area itself (not the page)
+                const entry = {
+                    id: String(Date.now()),
+                    documentId: String(doc.id),
+                    documentName: String(doc.visibleName ?? ""),
+                    pageId: String(root.pageId),
+                    page: pageIndex,
+                    rect: { x: r.x, y: r.y, width: r.width, height: r.height },
+                    created: new Date().toISOString()
+                };
+                const path = "file:///home/root/.local/share/todo-tags/todos.json";
+                const rd = new XMLHttpRequest();
+                rd.onreadystatechange = function() {
+                    if (rd.readyState !== XMLHttpRequest.DONE) {
+                        return;
+                    }
+                    const text = rd.responseText || "";
+                    let list = [];
+                    if (text.length > 0) {
+                        try {
+                            list = JSON.parse(text);
+                        } catch (e) {
+                            // Never silently lose todos: keep the unreadable file aside
+                            const bak = new XMLHttpRequest();
+                            bak.open("PUT", path + ".broken-" + Date.now());
+                            bak.send(text);
+                            list = [];
+                        }
+                    }
+                    list.push(entry);
+                    const wr = new XMLHttpRequest();
+                    wr.open("PUT", path);
+                    wr.send(JSON.stringify(list, null, 1));
+                    console.warn("todoTag: saved todo " + entry.id + " page " + pageIndex);
+                };
+                rd.open("GET", path);
+                rd.send();
+
+                hwcSelectionTool.close();
+                root.forceMoveTool();
+                root.endItemSelection();
+            }
+        }
+    END TRAVERSE
+END AFFECT
