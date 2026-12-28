@@ -1,0 +1,79 @@
+; Mannequin: lasso an area, tap the figure button, and a posable drawing mannequin is pinned
+; to that spot on the page, to pose and then trace over.
+;
+; This patch is only the hook. The figure itself is ordinary QML and JavaScript that Qt loads
+; from /home/root/.local/share/mannequin/ (mods/mannequin/app in this repo), because qmldiff's
+; parser is stricter than Qt's and plain files can be tested off the device.
+;
+; Written against xochitl 3.29.1.0 QML (unhashed). Re-check after firmware updates.
+VERSION 3.29.1.0
+
+; 1. Add a "place a mannequin" button to the lasso selection menu
+AFFECT /qml/common/SceneSelectionHandler.qml
+    TRAVERSE Item#selectionRoot
+        LOCATE BEFORE ALL
+        INSERT {
+            signal placeMannequin
+        }
+        TRAVERSE SelectionContextualMenu#tools
+            LOCATE AFTER ArkControls.ContextualMenu.Button#selectionDelete
+            INSERT {
+                ArkControls.ContextualMenu.Button {
+                    id: selectionMannequin
+                    focusPolicy: Qt.NoFocus
+                    type: tools.type
+                    iconSource: "file:///home/root/.local/share/mannequin/icon.svg"
+                    onClicked: selectionRoot.placeMannequin()
+                }
+            }
+        END TRAVERSE
+    END TRAVERSE
+END AFFECT
+
+AFFECT /qml/device/view/documentview/DeviceSceneView.qml
+
+    ; 2. A layer over the page that shows this page's mannequin
+    TRAVERSE FocusScope#root
+        LOCATE AFTER ALL
+        INSERT {
+            Item {
+                id: mannequinHost
+                anchors.fill: parent
+                z: 1000
+
+                // What the layer needs to know about the open page
+                readonly property string documentId: root.document ? String(root.document.id) : ""
+                readonly property string pageId: String(root.pageId)
+                property var figureLayer: null   // not "layer": Item already has a property of that name
+
+                Component.onCompleted: {
+                    const c = Qt.createComponent("file:///home/root/.local/share/mannequin/MannequinLayer.qml");
+                    if (c.status !== Component.Ready) {
+                        console.warn("mannequin: " + c.errorString());
+                        return;
+                    }
+                    figureLayer = c.createObject(mannequinHost, { host: mannequinHost });
+                }
+            }
+        }
+    END TRAVERSE
+
+    ; 3. The lasso button puts a mannequin on the selected area
+    TRAVERSE FocusScope#root > Component#selectionHandlerComponent > SceneSelectionHandler#selectionHandler
+        LOCATE AFTER ALL
+        INSERT {
+            onPlaceMannequin: () => {
+                if (!mannequinHost.figureLayer) {
+                    console.warn("mannequin: layer not loaded");
+                    return;
+                }
+                const r = selectionHandler.sceneSelectionRect;
+                mannequinHost.figureLayer.place({ x: r.x, y: r.y, width: r.width, height: r.height });
+
+                hwcSelectionTool.close();
+                root.forceMoveTool();
+                root.endItemSelection();
+            }
+        }
+    END TRAVERSE
+END AFFECT
