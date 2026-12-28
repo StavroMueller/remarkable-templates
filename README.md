@@ -41,10 +41,11 @@ Optional changes to the notes app itself. They require [XOVI](https://github.com
 
 - **Todo tag** (`mods/todo-tag`): lasso some writing and tap the new tag button in the selection menu. Only the selected area is tagged.
 - **Todos** (`mods/todo-view`): a sidebar entry under *Tags* that lists every tagged area as a zoomed-in crop. Tap one to jump to it. The list is paged, and it can be filtered to one notebook.
+- **Mannequin** (`mods/mannequin`): lasso an area and tap the figure button to stand a posable wooden-mannequin figure there. Pick one of five starting poses, bend joints by dragging their dots, turn the view with buttons, then lock it and trace over the blue outline. Each page keeps its own figure. Not yet confirmed on a device.
 
 ```sh
 mods/install.sh            # install (restarts the notes app)
-mods/install.sh --remove   # uninstall; tagged data is kept
+mods/install.sh --remove   # uninstall; tagged data and mannequins are kept
 ```
 
 XOVI doesn't survive a reboot. Triple-press the power button to turn the mods back on.
