@@ -17,7 +17,7 @@ Productivity templates and UI mods for the **reMarkable Paper Pro** (firmware **
 | `install.sh` | Copies `dist/` templates to the device |
 | `mods/todo-tag/todoTag.qmd` | Adds a tag button to the lasso menu; records the selected area as a todo |
 | `mods/todo-view/todoView.qmd` | "Todos" entry in the file-browser sidebar; paged list of tagged areas with crops |
-| `mods/mannequin/mannequin.qmd` | Adds a figure button to the lasso menu and a layer over the page that loads the mannequin |
+| `mods/mannequin/mannequin.qmd` | Adds a "Mannequin" entry to the notebook's three-dot menu and a layer over the page that loads the mannequin |
 | `mods/mannequin/app/` | The mannequin itself: `MannequinLayer.qml` (modes, controls, storage) and `mannequin.js` (skeleton, posing, drawing). Plain Qt files, copied to `/home/root/.local/share/mannequin/` |
 | `mods/install.sh` | Installs/removes all `mods/*/*.qmd` (`--remove`) and copies each `mods/<name>/app/` to `~/.local/share/<name>/` |
 | `tools/make_dump_qmd.py` | Builds a temporary QMD that dumps the UI's QML to the device's disk |
@@ -75,6 +75,7 @@ After **every** mod install, grep the journal for `Error while`. A parse error s
 ## Useful UI internals (3.29.1.0)
 
 - **Lasso menu:** `SelectionContextualMenu#tools` inside `Item#selectionRoot` in `/qml/common/SceneSelectionHandler.qml`. It has buttons `selectionCut`, `selectionDuplicate`, `convertToText` and `selectionDelete` (`ArkControls.ContextualMenu.Button`). `sceneSelectionRect` holds the selection in scene coordinates.
+- **Three-dot menu:** `/qt/qml/xofm/libs/toolbar/qml/SettingsMenu.qml` (`ToolbarTool#root > Component#settingsComponent > ColumnLayout#content`). Its `root.toolbar` is the same `Toolbar` that `DeviceSceneView` has as `root.toolbar`, so a signal on `Toolbar.qml` connects the two. The toolbar is drawn over the page view; `root.availableSceneRect` in `DeviceSceneView` is the uncovered part.
 - **The selection handler** is created in `/qml/device/view/documentview/DeviceSceneView.qml` (`FocusScope#root > Component#selectionHandlerComponent > SceneSelectionHandler#selectionHandler`). That file has `root.document`, `root.page`, `root.pageId`, `root.endItemSelection()`, `root.forceMoveTool()` and `hwcSelectionTool`.
 - **Opening a notebook at a page:** `windowNavigator.open("legacydevice/window/main", { documentId, page })`.
 - **Documents:**
@@ -91,15 +92,14 @@ After **every** mod install, grep the journal for `Error while`. A parse error s
 
 ## Mannequin
 
-- **Flow:** lasso an area, tap the figure button, and a wooden-mannequin figure stands in that area. Pose it, then "Lock to trace": it becomes a thin blue outline and touches pass through to the page.
-- **Why the figure is not in the QMD:** `Qt.createComponent("file://…/MannequinLayer.qml")` loads it at run time. That keeps almost all of the code away from qmldiff's strict parser, and lets it be run off the device (PySide6 with `QT_QPA_PLATFORM=offscreen`, `QML_XHR_ALLOW_FILE_READ/WRITE=1`, and a stand-in `host` item that has `documentId` and `pageId`).
+- **Flow:** three-dot menu > Mannequin, and a wooden-mannequin figure stands on the page (or, if the page has one, its controls reopen). It is deliberately not in the lasso menu: it has nothing to do with a selection. Pose it, then "Lock to trace": it becomes a thin blue outline and touches pass through to the page.
+- **Why the figure is not in the QMD:** `Qt.createComponent("file://…/MannequinLayer.qml")` loads it at run time. That keeps almost all of the code away from qmldiff's strict parser, and lets it be run off the device (PySide6 with `QT_QPA_PLATFORM=offscreen`, `QML_XHR_ALLOW_FILE_READ/WRITE=1`, and a stand-in `host` item that has `documentId`, `pageId` and `freeArea`).
 - **Data:** `/home/root/.local/share/mannequin/figures.json` is an array of `{id, documentId, pageId, box:{x,y,width,height} (scene coords), pose, created}`, one figure per page. Same read, modify, write rule as the todo data.
 - **Controls** follow a UX review for slow E Ink: explicit Pose / Move / Lock modes, snap views and 15° turn buttons instead of free camera dragging, 15° Toward / Away steps for depth, 81 px buttons, 45 px grab radius, Undo.
 - **`layer` is taken:** every QML `Item` already has a final `layer` property. Declaring `property var layer` fails to load.
 
 ## Open items
 
-- **The mannequin has not run on the device.** It was only run off the device. To confirm there: the QMD patch applies (grep the journal), the `file:` icon shows on the lasso button, the pen draws through the locked figure, and E Ink redraw while dragging a joint is bearable.
 - **The mannequin assumes an unscrolled page fitted to the view's width** (`pixelsPerSceneUnit` in `MannequinLayer.qml`). It does not follow scrolling or zooming. Fixing that needs the scene view's real transform from the QML dump.
 
 - **Pen presets** (one-tap pen + color + size), gestures and toolbar changes are next on the wishlist.

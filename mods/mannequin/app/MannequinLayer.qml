@@ -12,7 +12,7 @@ Item {
     id: mannequin
     anchors.fill: parent
 
-    property var host               // set by the patch: has documentId and pageId of the open page
+    property var host               // set by the patch: has documentId, pageId and freeArea of the open page
 
     readonly property string dataPath: "file:///home/root/.local/share/mannequin/figures.json"
     readonly property color traceColor: "#1F5FBF"   // thin strong blue: pale tints dither on Gallery 3
@@ -100,8 +100,17 @@ Item {
 
     // ─── Actions ────────────────────────────────────────────────────
 
-    // Called by the lasso button with the selected area in scene coordinates.
-    // A page holds one figure, so this replaces any figure already on it.
+    // Called by the three-dot menu entry. A page holds one figure: bring back the controls of
+    // the one already there, or stand a new one in the open space above the panel.
+    function open() {
+        if (figure) { mode = "pose"; return }
+        const area = host.freeArea, k = pixelsPerSceneUnit
+        const h = area.height * 0.55, w = h / 2
+        place({ x: (area.x + (area.width - w) / 2) / k - 810, y: (area.y + area.height * 0.08) / k,
+                width: w / k, height: h / k })
+    }
+
+    // Put a new figure on this page, in an area given in scene coordinates.
     function place(sceneRect) {
         const placed = {
             id: String(Date.now()),
@@ -222,6 +231,15 @@ Item {
     }
 
     // ─── Controls ───────────────────────────────────────────────────
+    // Everything here stays inside freeArea: the toolbar is drawn over this layer.
+    Item {
+        id: free
+        x: mannequin.host.freeArea.x
+        y: mannequin.host.freeArea.y
+        width: mannequin.host.freeArea.width
+        height: mannequin.host.freeArea.height
+    }
+
     // 81 px is 9 mm at 229 ppi: a comfortable finger target on a slow screen.
     component Key: Rectangle {
         id: key
@@ -253,7 +271,7 @@ Item {
     // While locked: one chip to get the controls back.
     Key {
         visible: !!mannequin.figure && mannequin.mode === "locked"
-        anchors { left: parent.left; bottom: parent.bottom; margins: 24 }
+        anchors { left: free.left; bottom: free.bottom; margins: 24 }
         height: 108
         label: "Pose"
         onTapped: mannequin.mode = "pose"
@@ -262,7 +280,7 @@ Item {
     Rectangle {
         id: panel
         visible: !!mannequin.figure && mannequin.mode !== "locked"
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        anchors { left: free.left; right: free.right; bottom: free.bottom }
         height: keys.implicitHeight + 48
         color: "#ffffff"
 

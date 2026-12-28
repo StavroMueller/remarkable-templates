@@ -1,5 +1,5 @@
-; Mannequin: lasso an area, tap the figure button, and a posable drawing mannequin is pinned
-; to that spot on the page, to pose and then trace over.
+; Mannequin: an entry in a notebook's three-dot menu puts a posable drawing mannequin on the
+; page, to pose and then trace over.
 ;
 ; This patch is only the hook. The figure itself is ordinary QML and JavaScript that Qt loads
 ; from /home/root/.local/share/mannequin/ (mods/mannequin/app in this repo), because qmldiff's
@@ -8,31 +8,45 @@
 ; Written against xochitl 3.29.1.0 QML (unhashed). Re-check after firmware updates.
 VERSION 3.29.1.0
 
-; 1. Add a "place a mannequin" button to the lasso selection menu
-AFFECT /qml/common/SceneSelectionHandler.qml
-    TRAVERSE Item#selectionRoot
+; 1. "Mannequin" in the three-dot menu. The menu and the page view share the toolbar, so the
+;    tap travels as a signal on it.
+AFFECT /qt/qml/xofm/libs/toolbar/qml/Toolbar.qml
+    TRAVERSE FocusScope#root
         LOCATE BEFORE ALL
         INSERT {
-            signal placeMannequin
+            signal mannequinSelected
         }
-        TRAVERSE SelectionContextualMenu#tools
-            LOCATE AFTER ArkControls.ContextualMenu.Button#selectionDelete
-            INSERT {
-                ArkControls.ContextualMenu.Button {
-                    id: selectionMannequin
-                    focusPolicy: Qt.NoFocus
-                    type: tools.type
-                    iconSource: "file:///home/root/.local/share/mannequin/icon.svg"
-                    onClicked: selectionRoot.placeMannequin()
+    END TRAVERSE
+END AFFECT
+
+AFFECT /qt/qml/xofm/libs/toolbar/qml/SettingsMenu.qml
+    TRAVERSE ToolbarTool#root > Component#settingsComponent > ColumnLayout#content
+        LOCATE AFTER ALL
+        INSERT {
+            ArkControls.FoldoutItem {
+                id: mannequinItem
+                Layout.fillWidth: true
+                focusPolicy: Qt.NoFocus
+                antialiasing: root.antialiasing
+                label: "Mannequin"
+                iconSource: "file:///home/root/.local/share/mannequin/icon.svg"
+
+                // Same workaround as the built-in entries (see foldoutButton in ToolbarTool.qml)
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        root.toolbar.closeFoldout();
+                        root.toolbar.mannequinSelected();
+                    }
                 }
             }
-        END TRAVERSE
+        }
     END TRAVERSE
 END AFFECT
 
 AFFECT /qml/device/view/documentview/DeviceSceneView.qml
 
-    ; 2. A layer over the page that shows this page's mannequin
+    ; 2. A layer over the page that shows this page's mannequin, opened by the menu entry
     TRAVERSE FocusScope#root
         LOCATE AFTER ALL
         INSERT {
@@ -44,6 +58,8 @@ AFFECT /qml/device/view/documentview/DeviceSceneView.qml
                 // What the layer needs to know about the open page
                 readonly property string documentId: root.document ? String(root.document.id) : ""
                 readonly property string pageId: String(root.pageId)
+                // The part of the view the toolbar leaves uncovered
+                readonly property rect freeArea: root.availableSceneRect
                 property var figureLayer: null   // not "layer": Item already has a property of that name
 
                 Component.onCompleted: {
@@ -54,25 +70,16 @@ AFFECT /qml/device/view/documentview/DeviceSceneView.qml
                     }
                     figureLayer = c.createObject(mannequinHost, { host: mannequinHost });
                 }
-            }
-        }
-    END TRAVERSE
 
-    ; 3. The lasso button puts a mannequin on the selected area
-    TRAVERSE FocusScope#root > Component#selectionHandlerComponent > SceneSelectionHandler#selectionHandler
-        LOCATE AFTER ALL
-        INSERT {
-            onPlaceMannequin: () => {
-                if (!mannequinHost.figureLayer) {
-                    console.warn("mannequin: layer not loaded");
-                    return;
+                Connections {
+                    target: root.toolbar
+                    function onMannequinSelected() {
+                        if (mannequinHost.figureLayer)
+                            mannequinHost.figureLayer.open();
+                        else
+                            console.warn("mannequin: layer not loaded");
+                    }
                 }
-                const r = selectionHandler.sceneSelectionRect;
-                mannequinHost.figureLayer.place({ x: r.x, y: r.y, width: r.width, height: r.height });
-
-                hwcSelectionTool.close();
-                root.forceMoveTool();
-                root.endItemSelection();
             }
         }
     END TRAVERSE
