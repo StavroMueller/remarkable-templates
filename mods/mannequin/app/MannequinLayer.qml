@@ -1,10 +1,11 @@
-// A posable drawing mannequin pinned to a spot on a notebook page, to trace over.
+// A posable drawing mannequin that becomes part of the page once it is posed.
 //
-// Created by mods/mannequin/mannequin.qmd as a layer over the page. It has three modes:
+// Created by mods/mannequin/mannequin.qmd as a layer over the page. While posing it has two modes:
 //   pose    drag a joint dot to bend it; buttons turn the view and tip joints toward or away
 //   move    drag anywhere to slide the figure; buttons resize it
-//   locked  outline only, touches pass through to the page, so the pen draws over it
-// Each page keeps its own figure in figures.json, next to this file on the device.
+// "Done" draws the outline into a picture, puts that on a new notebook layer, and takes this
+// overlay away. From then on it is ordinary page content: lasso it to move, scale, rotate or
+// delete it. There is no going back to posing; make another figure instead.
 import QtQuick
 import "mannequin.js" as Figure
 
@@ -12,154 +13,64 @@ Item {
     id: mannequin
     anchors.fill: parent
 
-    property var host               // set by the patch: has documentId, pageId and freeArea of the open page
+    // Set by the patch. Has pageId, freeArea, controller (the page's SceneController) and
+    // toScene(point), which turns a point on this view into page coordinates.
+    property var host
 
-    readonly property string dataPath: "file:///home/root/.local/share/mannequin/figures.json"
+    readonly property string picturePath: "/home/root/.local/share/mannequin/render.png"
     readonly property color traceColor: "#1F5FBF"   // thin strong blue: pale tints dither on Gallery 3
     readonly property int undoLimit: 20
     readonly property real step: Math.PI / 12       // 15°, for turning the view and tipping a joint
 
-    // Saved figures on every page: [{ id, documentId, pageId, box, pose, created }].
-    // `box` is the area the figure stands in, in scene coordinates (see CLAUDE.md).
-    property var figures: []
-    readonly property var figure: figures.find(f => f.documentId === host.documentId && f.pageId === host.pageId) || null
-    property string shownId: ""     // id of the figure the state below belongs to
-    property string mode: "locked"
+    // The figure being posed, or null: { pose, box }. `box` is the area it stands in, in view pixels.
+    property var figure: null
+    property string mode: "pose"
     property string selected: ""    // joint touched last; Toward and Away act on it
-    property var undoStack: []      // earlier { pose, box } of this figure, as JSON text
+    property var undoStack: []      // earlier figures, as JSON text
 
-    onFigureChanged: {
-        const id = figure ? figure.id : ""
-        if (id !== shownId) {       // a different page, not just a save of the same figure
-            shownId = id
-            mode = "locked"
-            selected = ""
-            undoStack = []
-        }
-        stage.requestPaint()
-    }
+    onFigureChanged: stage.requestPaint()
     onModeChanged: stage.requestPaint()
-    Component.onCompleted: readFigures((list, readable) => { figures = list })
 
-    // ─── Scene ↔ screen ─────────────────────────────────────────────
-    // ASSUMPTION, not yet checked on the device: the page is shown fitted to the view's width
-    // and not scrolled, so scene x (−810…810) and y (0…) map straight onto the view.
-    // The figure does not follow page scrolling or zooming.
-    readonly property real pixelsPerSceneUnit: width / 1620
-
-    function frame() {
-        const k = pixelsPerSceneUnit, box = figure.box
-        return Figure.frameFor({ x: (box.x + 810) * k, y: box.y * k, width: box.width * k, height: box.height * k })
+    // The figure belongs to the page it was made for
+    readonly property string pageId: host ? host.pageId : ""
+    onPageIdChanged: {
+        figure = null
+        picture.pending = false
+        newLayer.enabled = false
+        layerTimeout.stop()
     }
 
-    // ─── Storage ────────────────────────────────────────────────────
-    // cb(list, readable). A missing file reads as an empty list; one that will not parse is
-    // set aside and reported unreadable, so it is never written over.
-    function readFigures(cb) {
-        const request = new XMLHttpRequest()
-        request.onreadystatechange = function () {
-            if (request.readyState !== XMLHttpRequest.DONE) return
-            const text = request.responseText || ""
-            if (!text) { cb([], true); return }
-            try {
-                cb(JSON.parse(text), true)
-            } catch (e) {
-                console.warn("mannequin: unreadable " + dataPath + ": " + e)
-                putFile(dataPath + ".broken-" + Date.now(), text)
-                cb([], false)
-            }
-        }
-        request.open("GET", dataPath)
-        request.send()
-    }
-
-    function putFile(path, text) {
-        const request = new XMLHttpRequest()
-        request.open("PUT", path)
-        request.send(text)
-    }
-
-    // Re-read the file, apply `change` to the list, write it back.
-    function updateFigures(change) {
-        readFigures((list, readable) => {
-            if (!readable) return
-            change(list)
-            putFile(dataPath, JSON.stringify(list, null, 1))
-            figures = list
-        })
-    }
-
-    function saveFigure() {
-        const mine = figure
-        updateFigures(list => {
-            const i = list.findIndex(f => f.id === mine.id)
-            if (i >= 0) list[i] = mine
-            else list.push(mine)
-        })
-    }
+    function frame() { return Figure.frameFor(figure.box) }
 
     // ─── Actions ────────────────────────────────────────────────────
 
-    // Called by the three-dot menu entry. A page holds one figure: bring back the controls of
-    // the one already there, or stand a new one in the open space above the panel.
+    // Called by the three-dot menu entry: stand a figure in the open space above the panel.
     function open() {
-        if (figure) { mode = "pose"; return }
-        const area = host.freeArea, k = pixelsPerSceneUnit
-        const h = area.height * 0.55, w = h / 2
-        place({ x: (area.x + (area.width - w) / 2) / k - 810, y: (area.y + area.height * 0.08) / k,
-                width: w / k, height: h / k })
-    }
-
-    // Put a new figure on this page, in an area given in scene coordinates.
-    function place(sceneRect) {
-        const placed = {
-            id: String(Date.now()),
-            documentId: host.documentId,
-            pageId: host.pageId,
-            box: sceneRect,
-            pose: Figure.presetPose("stand"),
-            created: new Date().toISOString()
-        }
-        updateFigures(list => {
-            const i = list.findIndex(f => f.documentId === placed.documentId && f.pageId === placed.pageId)
-            if (i >= 0) list.splice(i, 1)
-            list.push(placed)
-        })
-        // updateFigures finishes later; show the figure now
-        figures = figures.filter(f => !(f.documentId === placed.documentId && f.pageId === placed.pageId)).concat([placed])
+        if (figure) return
+        const area = host.freeArea, h = area.height * 0.55, w = h / 2
+        selected = ""
+        undoStack = []
         mode = "pose"
-    }
-
-    function removeFigure() {
-        const id = figure.id
-        updateFigures(list => {
-            const i = list.findIndex(f => f.id === id)
-            if (i >= 0) list.splice(i, 1)
-        })
-        figures = figures.filter(f => f.id !== id)
+        figure = { pose: Figure.presetPose("stand"),
+                   box: { x: area.x + (area.width - w) / 2, y: area.y + area.height * 0.08, width: w, height: h } }
     }
 
     function rememberForUndo() {
-        const stack = undoStack.concat([JSON.stringify({ pose: figure.pose, box: figure.box })])
+        const stack = undoStack.concat([JSON.stringify(figure)])
         undoStack = stack.slice(-undoLimit)
     }
 
-    // Apply a change to the figure as one undoable step, then redraw and save.
+    // Apply a change to the figure as one undoable step, then redraw.
     function edit(change) {
         rememberForUndo()
         change(figure)
         stage.requestPaint()
-        saveFigure()
     }
 
     function undo() {
         const stack = undoStack.slice()
-        const before = JSON.parse(stack.pop())
+        figure = JSON.parse(stack.pop())
         undoStack = stack
-        figure.pose = before.pose
-        figure.box = before.box
-        stage.requestPaint()
-        saveFigure()
     }
 
     function resize(factor) {
@@ -168,6 +79,78 @@ Item {
             f.box = { x: b.x - b.width * (factor - 1) / 2, y: b.y - b.height * (factor - 1) / 2,
                       width: b.width * factor, height: b.height * factor }
         })
+    }
+
+    // ─── Onto the page ──────────────────────────────────────────────
+    // Done: `picture` paints the outline at page scale and saves it, then a new layer is asked for,
+    // and the picture goes in once that layer is the current one.
+
+    function finish() {
+        const origin = host.toScene(Qt.point(0, 0))
+        const k = (host.toScene(Qt.point(100, 0)).x - origin.x) / 100    // page units per view pixel
+        const f = frame(), pad = 4
+        const points = [].concat.apply([], Figure.scene(figure.pose, f).shapes)
+        const xs = points.map(p => p[0]), ys = points.map(p => p[1])
+        const left = Math.min.apply(null, xs) - pad, top = Math.min.apply(null, ys) - pad
+        // One picture pixel becomes one page unit
+        picture.width = Math.ceil((Math.max.apply(null, xs) + pad - left) * k)
+        picture.height = Math.ceil((Math.max.apply(null, ys) + pad - top) * k)
+        picture.frame = { x: (f.x - left) * k, y: (f.y - top) * k, scale: f.scale * k }
+        picture.center = host.toScene(Qt.point(left + picture.width / k / 2, top + picture.height / k / 2))
+        picture.pending = true
+        picture.requestPaint()
+    }
+
+    function insertPicture() {
+        layerTimeout.stop()
+        newLayer.enabled = false
+        host.controller.insertImageFileAsSceneItem("file://" + picturePath, picture.center)
+    }
+
+    Canvas {
+        id: picture
+        x: -width - 100         // out of sight, but "visible", or it would never paint
+        property bool pending: false
+        property var frame
+        property point center   // where the middle of the picture goes, in page coordinates
+        onPaint: {
+            if (!pending || !mannequin.figure) return
+            Figure.draw(getContext("2d"), width, height, Figure.scene(mannequin.figure.pose, frame),
+                        { color: String(mannequin.traceColor), line: 3, dot: 0, selected: "" })
+        }
+        onPainted: if (pending) Qt.callLater(store)     // saving inside this signal crashes Qt
+
+        function store() {
+            if (!pending || !mannequin.figure) return
+            pending = false
+            if (!save(mannequin.picturePath)) {
+                console.warn("mannequin: could not save " + mannequin.picturePath)
+                return          // the figure stays, so the pose is not lost
+            }
+            mannequin.figure = null
+            newLayer.enabled = true
+            layerTimeout.start()
+            mannequin.host.controller.addLayer()
+        }
+    }
+
+    Connections {
+        id: newLayer
+        target: mannequin.host ? mannequin.host.controller : null
+        enabled: false
+        function onCurrentLayerChanged() {
+            target.setLayerName(target.currentLayer, "Mannequin")
+            mannequin.insertPicture()
+        }
+    }
+
+    Timer {
+        id: layerTimeout
+        interval: 3000
+        onTriggered: {
+            console.warn("mannequin: no new layer, using the current one")
+            mannequin.insertPicture()
+        }
     }
 
     // ─── Figure ─────────────────────────────────────────────────────
@@ -182,7 +165,7 @@ Item {
             if (!mannequin.figure) { ctx.clearRect(0, 0, width, height); return }
             const posing = mannequin.mode === "pose"
             Figure.draw(ctx, width, height, Figure.scene(mannequin.figure.pose, mannequin.frame()), {
-                color: mannequin.mode === "locked" ? String(mannequin.traceColor) : "#000000",
+                color: "#000000",
                 line: 3,
                 dot: posing ? 14 : 0,
                 selected: mannequin.selected
@@ -190,10 +173,9 @@ Item {
         }
     }
 
-    // Disabled while locked, so pen and finger reach the page underneath.
     MouseArea {
         anchors.fill: parent
-        enabled: !!mannequin.figure && mannequin.mode !== "locked"
+        enabled: !!mannequin.figure
         preventStealing: true
 
         property string grabbed: ""     // joint being dragged in pose mode
@@ -218,16 +200,13 @@ Item {
                 Figure.dragJoint(mannequin.figure.pose, grabbed, target[0], target[1])
             } else {
                 const box = mannequin.figure.box
-                box.x += (mouse.x - last.x) / mannequin.pixelsPerSceneUnit
-                box.y += (mouse.y - last.y) / mannequin.pixelsPerSceneUnit
+                box.x += mouse.x - last.x
+                box.y += mouse.y - last.y
             }
             last = Qt.point(mouse.x, mouse.y)
             stage.requestPaint()
         }
-        onReleased: {
-            grabbed = ""
-            if (changed) mannequin.saveFigure()
-        }
+        onReleased: grabbed = ""
     }
 
     // ─── Controls ───────────────────────────────────────────────────
@@ -268,18 +247,9 @@ Item {
         }
     }
 
-    // While locked: one chip to get the controls back.
-    Key {
-        visible: !!mannequin.figure && mannequin.mode === "locked"
-        anchors { left: free.left; bottom: free.bottom; margins: 24 }
-        height: 108
-        label: "Pose"
-        onTapped: mannequin.mode = "pose"
-    }
-
     Rectangle {
         id: panel
-        visible: !!mannequin.figure && mannequin.mode !== "locked"
+        visible: !!mannequin.figure
         anchors { left: free.left; right: free.right; bottom: free.bottom }
         height: keys.implicitHeight + 48
         color: "#ffffff"
@@ -347,8 +317,8 @@ Item {
                 Key { label: "Smaller"; visible: mannequin.mode === "move"; onTapped: mannequin.resize(1 / 1.1) }
                 Key { label: "Larger"; visible: mannequin.mode === "move"; onTapped: mannequin.resize(1.1) }
                 Key { label: "Undo"; usable: mannequin.undoStack.length > 0; onTapped: mannequin.undo() }
-                Key { label: "Remove"; onTapped: mannequin.removeFigure() }
-                Key { label: "Lock to trace"; active: true; onTapped: mannequin.mode = "locked" }
+                Key { label: "Remove"; onTapped: mannequin.figure = null }
+                Key { label: "Done"; active: true; onTapped: mannequin.finish() }
             }
         }
     }

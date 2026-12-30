@@ -1,5 +1,5 @@
 ; Mannequin: an entry in a notebook's three-dot menu puts a posable drawing mannequin on the
-; page, to pose and then trace over.
+; page. Once posed it becomes a picture on its own notebook layer.
 ;
 ; This patch is only the hook. The figure itself is ordinary QML and JavaScript that Qt loads
 ; from /home/root/.local/share/mannequin/ (mods/mannequin/app in this repo), because qmldiff's
@@ -29,7 +29,7 @@ AFFECT /qt/qml/xofm/libs/toolbar/qml/SettingsMenu.qml
                 focusPolicy: Qt.NoFocus
                 antialiasing: root.antialiasing
                 label: "Mannequin"
-                iconSource: "file:///home/root/.local/share/mannequin/icon.svg"
+                iconSource: "qrc:/ark/icons/accessibility"   // a standing figure; Icon cannot load file: URLs
 
                 // Same workaround as the built-in entries (see foldoutButton in ToolbarTool.qml)
                 MouseArea {
@@ -46,7 +46,7 @@ END AFFECT
 
 AFFECT /qml/device/view/documentview/DeviceSceneView.qml
 
-    ; 2. A layer over the page that shows this page's mannequin, opened by the menu entry
+    ; 2. A layer over the page for posing the mannequin, opened by the menu entry
     TRAVERSE FocusScope#root
         LOCATE AFTER ALL
         INSERT {
@@ -56,10 +56,11 @@ AFFECT /qml/device/view/documentview/DeviceSceneView.qml
                 z: 1000
 
                 // What the layer needs to know about the open page
-                readonly property string documentId: root.document ? String(root.document.id) : ""
                 readonly property string pageId: String(root.pageId)
                 // The part of the view the toolbar leaves uncovered
                 readonly property rect freeArea: root.availableSceneRect
+                readonly property var controller: root.controller
+                function toScene(point) { return root.viewToScene(point); }
                 property var figureLayer: null   // not "layer": Item already has a property of that name
 
                 Component.onCompleted: {
@@ -69,6 +70,13 @@ AFFECT /qml/device/view/documentview/DeviceSceneView.qml
                         return;
                     }
                     figureLayer = c.createObject(mannequinHost, { host: mannequinHost });
+                }
+
+                // The pen bypasses ordinary touch handling and would draw on the page while posing
+                PenInputBlocker {
+                    anchors.fill: parent
+                    visible: mannequinHost.figureLayer !== null && mannequinHost.figureLayer.figure !== null
+                    manager: root.penInput.surfaceManager
                 }
 
                 Connections {

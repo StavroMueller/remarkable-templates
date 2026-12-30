@@ -164,23 +164,6 @@ function presetPose(id) {
     return { root: REST_ROOT.slice(), dirs: dirs, yaw: preset.yaw, pitch: preset.pitch }
 }
 
-function isVector(v) {
-    return Array.isArray(v) && v.length === 3 && v.every(function (n) { return isFinite(n) })
-}
-
-// A pose read back from storage, or null when it is not one this version can use.
-function restoredPose(saved) {
-    if (!saved || !isVector(saved.root) || !saved.dirs || !isFinite(saved.yaw) || !isFinite(saved.pitch))
-        return null
-    var dirs = {}
-    for (var i = 0; i < BONES.length; ++i) {
-        var d = saved.dirs[BONES[i].name]
-        if (!isVector(d)) return null
-        dirs[BONES[i].name] = unit(d)
-    }
-    return { root: saved.root.slice(), dirs: dirs, yaw: saved.yaw, pitch: saved.pitch }
-}
-
 // World position of every joint, by name.
 function worldJoints(pose) {
     var joints = { pelvis: pose.root }
