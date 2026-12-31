@@ -18,7 +18,7 @@ if [ $REMOVE -eq 1 ]; then
   names=""
   for q in "${qmds[@]}"; do names="$names $QMD_DIR/rmt-$(basename "$q")"; done
   ssh "root@$HOST" "rm -f $names && systemctl reset-failed xochitl; systemctl restart xochitl"
-  echo "Removed. Your data in /home/root/.local/share/todo-tags and /home/root/.local/share/mannequin was kept."
+  echo "Removed. Your data in /home/root/.local/share/todo-tags was kept."
   exit 0
 fi
 

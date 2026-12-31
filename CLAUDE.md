@@ -17,8 +17,8 @@ Productivity templates and UI mods for the **reMarkable Paper Pro** (firmware **
 | `install.sh` | Copies `dist/` templates to the device |
 | `mods/todo-tag/todoTag.qmd` | Adds a tag button to the lasso menu; records the selected area as a todo |
 | `mods/todo-view/todoView.qmd` | "Todos" entry in the file-browser sidebar; paged list of tagged areas with crops |
-| `mods/mannequin/mannequin.qmd` | Adds a figure button to the lasso menu and a layer over the page that loads the mannequin |
-| `mods/mannequin/app/` | The mannequin itself: `MannequinLayer.qml` (modes, controls, storage) and `mannequin.js` (skeleton, posing, drawing). Plain Qt files, copied to `/home/root/.local/share/mannequin/` |
+| `mods/mannequin/mannequin.qmd` | Adds a "Mannequin" entry to the notebook's three-dot menu and a layer over the page that loads the mannequin |
+| `mods/mannequin/app/` | The mannequin itself: `MannequinLayer.qml` (modes, controls, putting it on the page) and `mannequin.js` (skeleton, posing, drawing). Plain Qt files, copied to `/home/root/.local/share/mannequin/` |
 | `mods/install.sh` | Installs/removes all `mods/*/*.qmd` (`--remove`) and copies each `mods/<name>/app/` to `~/.local/share/<name>/` |
 | `tools/make_dump_qmd.py` | Builds a temporary QMD that dumps the UI's QML to the device's disk |
 
@@ -75,6 +75,7 @@ After **every** mod install, grep the journal for `Error while`. A parse error s
 ## Useful UI internals (3.29.1.0)
 
 - **Lasso menu:** `SelectionContextualMenu#tools` inside `Item#selectionRoot` in `/qml/common/SceneSelectionHandler.qml`. It has buttons `selectionCut`, `selectionDuplicate`, `convertToText` and `selectionDelete` (`ArkControls.ContextualMenu.Button`). `sceneSelectionRect` holds the selection in scene coordinates.
+- **Three-dot menu:** `/qt/qml/xofm/libs/toolbar/qml/SettingsMenu.qml` (`ToolbarTool#root > Component#settingsComponent > ColumnLayout#content`). Its `root.toolbar` is the same `Toolbar` that `DeviceSceneView` has as `root.toolbar`, so a signal on `Toolbar.qml` connects the two. The toolbar is drawn over the page view; `root.availableSceneRect` in `DeviceSceneView` is the uncovered part.
 - **The selection handler** is created in `/qml/device/view/documentview/DeviceSceneView.qml` (`FocusScope#root > Component#selectionHandlerComponent > SceneSelectionHandler#selectionHandler`). That file has `root.document`, `root.page`, `root.pageId`, `root.endItemSelection()`, `root.forceMoveTool()` and `hwcSelectionTool`.
 - **Opening a notebook at a page:** `windowNavigator.open("legacydevice/window/main", { documentId, page })`.
 - **Documents:**
@@ -91,16 +92,19 @@ After **every** mod install, grep the journal for `Error while`. A parse error s
 
 ## Mannequin
 
-- **Flow:** lasso an area, tap the figure button, and a wooden-mannequin figure stands in that area. Pose it, then "Lock to trace": it becomes a thin blue outline and touches pass through to the page.
-- **Why the figure is not in the QMD:** `Qt.createComponent("file://…/MannequinLayer.qml")` loads it at run time. That keeps almost all of the code away from qmldiff's strict parser, and lets it be run off the device (PySide6 with `QT_QPA_PLATFORM=offscreen`, `QML_XHR_ALLOW_FILE_READ/WRITE=1`, and a stand-in `host` item that has `documentId` and `pageId`).
-- **Data:** `/home/root/.local/share/mannequin/figures.json` is an array of `{id, documentId, pageId, box:{x,y,width,height} (scene coords), pose, created}`, one figure per page. Same read, modify, write rule as the todo data.
-- **Controls** follow a UX review for slow E Ink: explicit Pose / Move / Lock modes, snap views and 15° turn buttons instead of free camera dragging, 15° Toward / Away steps for depth, 81 px buttons, 45 px grab radius, Undo.
+- **Flow:** three-dot menu > Mannequin puts a figure over the page to pose. "Done" saves the outline as a PNG, adds a notebook layer named "Mannequin", inserts the picture there, and removes the overlay. After that it is ordinary page content (lasso to move, scale, rotate, delete). The user asked for no re-posing: they make another figure. It is deliberately not in the lasso menu: it has nothing to do with a selection.
+- **Why the figure is not in the QMD:** `Qt.createComponent("file://…/MannequinLayer.qml")` loads it at run time. That keeps almost all of the code away from qmldiff's strict parser, and lets it be run off the device (`QT_QPA_PLATFORM=offscreen`, PySide6 6.10.3 to match the device's Qt, and a stand-in `host` item that has `pageId`, `freeArea`, `toScene()` and `controller`).
+- **Nothing is stored while posing:** changing page drops an unfinished figure. `render.png` is only the hand-over to the page. (`figures.json` on the device is left from an older version and unused.)
+- **Putting things on a page:** `SceneController` (`root.controller` in `DeviceSceneView`) has `addLayer()`, `setLayerName(layer, name)` and `insertImageFileAsSceneItem(url, scenePoint)`. From the disassembly: the image is centred on the point, one pixel is one scene unit, and it goes on the layer that is current when the job runs. QML cannot build a `Line`, so real strokes are not possible this way.
+- **Never call `Canvas.save()` inside `onPainted`:** it crashes Qt 6.10.3. Defer it with `Qt.callLater`.
+- **The pen bypasses `MouseArea`:** it goes to `PenInputSurface` and draws on the page underneath. An overlay needs a `PenInputBlocker` with `manager: root.penInput.surfaceManager`.
+- **`ArkControls` icons** cannot load `file:` URLs; use `qrc:/ark/icons/...`.
+- **Controls** follow a UX review for slow E Ink: explicit Pose / Move modes, snap views and 15° turn buttons instead of free camera dragging, 15° Toward / Away steps for depth, 81 px buttons, 45 px grab radius, Undo.
 - **`layer` is taken:** every QML `Item` already has a final `layer` property. Declaring `property var layer` fails to load.
 
 ## Open items
 
-- **The mannequin has not run on the device.** It was only run off the device. To confirm there: the QMD patch applies (grep the journal), the `file:` icon shows on the lasso button, the pen draws through the locked figure, and E Ink redraw while dragging a joint is bearable.
-- **The mannequin assumes an unscrolled page fitted to the view's width** (`pixelsPerSceneUnit` in `MannequinLayer.qml`). It does not follow scrolling or zooming. Fixing that needs the scene view's real transform from the QML dump.
+- **To confirm on the device:** the mannequin picture lands on its own layer at the right place and size, and the pen draws afterwards.
 
 - **Pen presets** (one-tap pen + color + size), gestures and toolbar changes are next on the wishlist.
 - **New stroke looks** are hard: rendering is native, and new pen types won't render in the desktop or mobile apps.
